@@ -409,7 +409,7 @@ if speech_wait <= 0 then
 end
 	else
 if btnp(❎) or btnp(🅾️) then
- 
+ cartdata(credit_text[22])
  if decision == 1 then
  	shanimt = -1000
  	shanim2 += 10
@@ -419,11 +419,13 @@ if btnp(❎) or btnp(🅾️) then
  	if btnp(❎) then
  	 shanim2 -= 10
  	 sfx"11"
+ 	 dset(7,2)
  	 add_particles(20,2,2,14,angel.x,angel.y,angel.z)
  	 del(world,angel)
  		speech_convos[6][10] = "-|||...Peace at last."
 		else
 			sfx"10"
+			dset(7,1)
 		end
 		set_trophy(1)
  end
