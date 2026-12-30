@@ -71,7 +71,7 @@ function menu_draw()
 		i += 1
 		if selected then
 		 for j = 0,1 do
-			spr(1+flr(.99+sin(time()))*16,1,y-14)
+			spr(1+flr(.99+sin(time())*.9)*16,1,y-14)
 			spr(2,9,y-18,1,2)
 			draw_polygon157({
 			{x=18,y=y-13},
@@ -121,6 +121,8 @@ end
 
 --init stuff
 function game_init()
+angel_create()
+shanimt,shanim,shanim2 = 0,0,100
 opty = 68
 curr_options = main_options
 
@@ -285,7 +287,7 @@ blocks=split"14,1,4,4,13"
 }
 
 level = 1
-lavaspds = {.055,.089,.094,.1122}
+lavaspds = {.055,.089,.092,.11}
 lava_particles = {}
 particles = {}
 death_anim = -300
@@ -534,7 +536,7 @@ function create_world()
  
  local move_chance = .1+.05*level
  local enemy_chance = .05*level
- local number_of_blocks = 1
+ local number_of_blocks = 64
 	for i = 1,number_of_blocks do
 	 
 	 local extra_blocks = rnd()<.15 and 1 or 0
@@ -542,7 +544,7 @@ function create_world()
 	 for j = 0,extra_blocks do
 	 w=10+rnd(20)
 	 d=extra_blocks!=0 and lastd or 15+rnd(20)
-	 h=8+rnd(16)
+	 h=12
 	 
 	 z=
 	 j == 0 and lastz+lastd/2+d/2+1+rnd(level*20)
@@ -558,7 +560,7 @@ function create_world()
 	 	raised = true
 	 	spread = true
   elseif level > 1 and rnd()<.1then
-   y -= 20
+   y -= 8+level*3
    raised = true
   elseif level > 2 and rnd()<.1 then
   	z += 20
@@ -590,7 +592,7 @@ function create_world()
 			add(world,item:new(
 			{
 			x=x,
-			y=y-h-rnd(10)-level*8,
+			y=y-h-rnd(10)-level*7.5,
 			z=z,
 			col=7,
 			colb=6,

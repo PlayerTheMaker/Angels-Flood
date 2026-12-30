@@ -38,7 +38,7 @@ function gameplay_update()
 		
 	end
 	camz += (camtz-camz)*.075
-	camy += min((camty-camy+player.highest-camy)*.01,.1)
+	camy += min((camty-camy+player.highest-camy)*.01,player.floored and 2 or .1)
 	
 	for obj in all(world) do
 	 if obj.onscreen then
@@ -1429,101 +1429,6 @@ end
 -->8
 --entities
 
-angel = box:new(
-{
-
-initfunc = function(_ENV)
-if not init then
-wings,
-done,
-ang,
-desiredang, 
-timeoff
-= 2,false,.5,.5,rnd()-.5
-animang=timeoff
-purity = not (scorch or scrubs)
-y = endy-20
-z = endz+1+rnd()
-if scrubs then z += 15 end
-if purity then
-
-	y -= 5
-	h=12
-	if level != 3 then
-		x = -30
-	else
-	 x = 0
-	end
-else
-	h=8
-end
-dx=x
-dy=y
-dz=z
-init = true
-end
-end,
-
-update = function(_ENV)
-initfunc(_ENV)
-x += (dx-x)*.1
-y += (dy-y)*.1
-z += (dz-z)*.1
-animang += .001*sgn(timeoff)
-if abs(animang) > .5 then
-	animang -= sgn(animang)
-end
-squish = sin(time()*.4+timeoff)
-ang += (desiredang-ang)*.1
-while ang != mid(-.5,ang,.5) do
-	desiredang -= sgn(ang)
-	ang-= sgn(ang)
-end
-shadow(_ENV,endy-10,"s")
-if y < camy - 20 and done then
-	del(global.world,_ENV)
-end
-end,
-
-draw = function(_ENV)
- initfunc(_ENV)
- 
- draw_shape(4,
-  x,y-10+squish,z,5,5,5,
-  abs(ang) < .25 and col or col2,
-  col,col,
-  col,ang+sin(time()+timeoff)*.03,"e")
- 
- draw_shape(5,
-  x,y,z,w,(scorch and -1 or 1)*(h+squish),d,
-  col2,col,col,
-  col,animang-.25,"e")
- 
- draw_wings(x,y,z+sin(ang),wings,ang,wingcol,wingoutlinecol,timeoff)
- 
- 
- for i = -.5,1,1.5 do
- draw_shape(
-	  2,
-	  0,16,3,8,
-			x+(w/4)*i+cos(ang+.25)*4,y-10-squish,z+sin(ang+.25)*9,
-			w/4+.15,h/2+squish+.3
-			,"entity"
-	 )
-	end
-	
-	draw_shape(
-  2,
-  purity and 16 or scorch and 8 or 0,24,8,4,
-		x+.5,y-14+squish,z+1,
-		8,4
-		,"entity"
- )
- 
-end
-}
-)
-
 function draw_wings(x,y,z,wings,ang,wingcol,wingoutlinecol,timeoff,playerwings,doublecharged,dashcharged)
  wingflap = sin(time()+(timeoff or 0))
  
@@ -1636,7 +1541,7 @@ if shooter then
 	spiked = false
 	if cycleup then
 		squish += (6-squish)*.01
-		if squish > 5 then
+		if squish > 5 and z-player.z > 7 then
 			cycleup = false
 			col = 2
 		end
@@ -1699,6 +1604,103 @@ end
 }
 )
 
+
+function angel_create()
+angel = box:new(
+{
+
+initfunc = function(_ENV)
+if not init then
+wings,
+done,
+ang,
+desiredang, 
+timeoff
+= 2,false,.5,.5,rnd()-.5
+animang=timeoff
+purity = not (scorch or scrubs)
+y = endy-20
+z = endz+1+rnd()
+if scrubs then z += 15 end
+if purity then
+
+	y -= 5
+	h=12
+	if level != 3 then
+		x = -30
+	else
+	 x = 0
+	end
+else
+	h=8
+end
+dx=x
+dy=y
+dz=z
+init = true
+end
+end,
+
+update = function(_ENV)
+initfunc(_ENV)
+x += (dx-x)*.1
+y += (dy-y)*.1
+z += (dz-z)*.1
+animang += .001*sgn(timeoff)
+if abs(animang) > .5 then
+	animang -= sgn(animang)
+end
+squish = sin(time()*.4+timeoff)
+ang += (desiredang-ang)*.1
+while ang != mid(-.5,ang,.5) do
+	desiredang -= sgn(ang)
+	ang-= sgn(ang)
+end
+shadow(_ENV,endy-10,"s")
+if y < camy - 20 and done then
+	del(global.world,_ENV)
+end
+end,
+
+draw = function(_ENV)
+ initfunc(_ENV)
+ 
+ draw_shape(4,
+  x,y-10+squish,z,5,5,5,
+  abs(ang) < .25 and col or col2,
+  col,col,
+  col,ang+sin(time()+timeoff)*.03,"e")
+ 
+ draw_shape(5,
+  x,y,z,w,(scorch and -1 or 1)*(h+squish),d,
+  col2,col,col,
+  col,animang-.25,"e")
+ 
+ draw_wings(x,y,z+sin(ang),wings,ang,wingcol,wingoutlinecol,timeoff)
+ 
+ 
+ for i = -.5,1,1.5 do
+ draw_shape(
+	  2,
+	  0,16,3,8,
+			x+(w/4)*i+cos(ang+.25)*4,y-10-squish,z+sin(ang+.25)*9,
+			w/4+.15,h/2+squish+.3
+			,"entity"
+	 )
+	end
+	
+	draw_shape(
+  2,
+  purity and 16 or scorch and 8 or 0,24,8,4,
+		x+.5,y-14+squish,z+1,
+		8,4
+		,"entity"
+ )
+ 
+end
+}
+)
+
 _ENV = angel
 hp,squish,ang,animang,wings,
 scrubs,scorch,init,col,col2,
@@ -1708,6 +1710,23 @@ desiredang,done,cycle,cycleup,init
 = unpack_split"0,0,0,0,2,false,false,false,7,6,1,10,.5,false,0,0,false"
 
 _ENV = global
+
+scrubs = angel:new(
+{x=0,scrubs=true,
+col=13,col2=1,wingcol=7,
+wingoutlinecol=1}
+)
+scorch = angel:new(
+{x=30,scorch=true,init=false,
+col=9,col2=15,wingcol=8,
+wingoutlinecol=4}
+)
+angel.scorch = false
+angel.scrubs = false
+
+end
+
+angel_create()
 -->8
 --menu + parens8
 function nothing()
@@ -1747,20 +1766,6 @@ end
 #include ps8_vm.p8l
 reload(0x8000, 0, 0x4300, "bytecode.p8")
 run_ps8(chr(peek(0x8002, %0x8000)))
-
-
-scrubs = angel:new(
-{x=0,scrubs=true,
-col=13,col2=1,wingcol=7,
-wingoutlinecol=1}
-)
-scorch = angel:new(
-{x=30,scorch=true,init=false,
-col=9,col2=15,wingcol=8,
-wingoutlinecol=4}
-)
-angel.scorch = false
-angel.scrubs = false
 
 game_update = menu_update
 game_draw = menu_draw

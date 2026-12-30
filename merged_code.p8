@@ -40,8 +40,8 @@ function gameplay_update()
 		
 	end
 	camz += (camtz-camz)*.075
-	camy += min((camty-camy+player.highest-camy)*.01,.1)
-	
+ camy += min((camty-camy+player.highest-camy)*.01,player.floored and 2 or .1)
+		
 	for obj in all(world) do
 	 if obj.onscreen then
 		 obj:update()
@@ -1431,6 +1431,7 @@ end
 -->8
 --entities
 
+function angel_create()
 angel = box:new(
 {
 
@@ -1525,6 +1526,33 @@ draw = function(_ENV)
 end
 }
 )
+
+_ENV = angel
+hp,squish,ang,animang,wings,
+scrubs,scorch,init,col,col2,
+wingcol,wingoutlinecol,
+desiredang,done,cycle,cycleup,init
+
+= unpack_split"0,0,0,0,2,false,false,false,7,6,1,10,.5,false,0,0,false"
+
+_ENV = global
+
+scrubs = angel:new(
+{x=0,scrubs=true,
+col=13,col2=1,wingcol=7,
+wingoutlinecol=1}
+)
+scorch = angel:new(
+{x=30,scorch=true,init=false,
+col=9,col2=15,wingcol=8,
+wingoutlinecol=4}
+)
+angel.scorch = false
+angel.scrubs = false
+
+end
+
+angel_create()
 
 function draw_wings(x,y,z,wings,ang,wingcol,wingoutlinecol,timeoff,playerwings,doublecharged,dashcharged)
  wingflap = sin(time()+(timeoff or 0))
@@ -1638,7 +1666,7 @@ if shooter then
 	spiked = false
 	if cycleup then
 		squish += (6-squish)*.01
-		if squish > 5 then
+		if squish > 5  and z-player.z > 7 then
 			cycleup = false
 			col = 2
 		end
@@ -1700,16 +1728,6 @@ end
 
 }
 )
-
-_ENV = angel
-hp,squish,ang,animang,wings,
-scrubs,scorch,init,col,col2,
-wingcol,wingoutlinecol,
-desiredang,done,cycle,cycleup,init
-
-= unpack_split"0,0,0,0,2,false,false,false,7,6,1,10,.5,false,0,0,false"
-
-_ENV = global
 -->8
 --menu + parens8
 function nothing()
@@ -1780,6 +1798,7 @@ end
 
 --init stuff
 function game_init()
+angel_create()
 shanimt,shanim,shanim2 = 0,0,100
 opty = 68
 curr_options = main_options
@@ -2233,7 +2252,7 @@ function create_world()
 	 for j = 0,extra_blocks do
 	 w=10+rnd(20)
 	 d=extra_blocks!=0 and lastd or 15+rnd(20)
-	 h=8+rnd(16)
+	 h=12
 	 
 	 z=
 	 j == 0 and lastz+lastd/2+d/2+1+rnd(level*20)
@@ -2249,7 +2268,7 @@ function create_world()
 	 	raised = true
 	 	spread = true
   elseif level > 1 and rnd()<.1then
-   y -= 10+level*3
+   y -= 8+level*3
    raised = true
   elseif level > 2 and rnd()<.1 then
   	z += 20
@@ -2506,19 +2525,6 @@ end
 --lvl_boss = {scrubs,scorch,angel,
 --{hp=0}}
 --$switch-compiler: none
-
-scrubs = angel:new(
-{x=0,scrubs=true,
-col=13,col2=1,wingcol=7,
-wingoutlinecol=1}
-)
-scorch = angel:new(
-{x=30,scorch=true,init=false,
-col=9,col2=15,wingcol=8,
-wingoutlinecol=4}
-)
-angel.scorch = false
-angel.scrubs = false
 
 game_update = menu_update
 game_draw = menu_draw
